@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mountain Beauty — A Journey to the Peaks</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600;900&display=swap');
+
+  :root {
+    --sky-top: #0a0e2e;
+    --sky-mid: #1a1060;
+    --sky-low: #3d1f5c;
+    --horizon: #c46030;
+    --snow: #e8eef8;
+    --ice: #a8cce0;
+    --pine: #1a3a2a;
+    --rock: #4a3f35;
+    --gold: #f0a830;
+    --accent: #ff7043;
+    --text-light: #f0e8d8;
+    --text-dim: #b0a090;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #050818;
+    color: var(--text-light);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  #cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid rgba(240,168,48,0.6);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s;
+  }
+
+  /* ===== HERO ===== */
+  #hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  #three-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 50;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 900;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff 0%, #e8d5b0 50%, #c08040 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.6s forwards;
+    filter: drop-shadow(0 4px 40px rgba(240,168,48,0.3));
+  }
+
+  .hero-subtitle {
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--text-dim);
+    margin-top: 1.2rem;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.9s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 50;
+    opacity: 0;
+    animation: fadeUp 1.2s ease 1.4s forwards;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== SECTIONS ===== */
+  .section {
+    position: relative;
+    padding: 8rem 2rem;
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  #stats {
+    background: linear-gradient(180deg, #050818 0%, #0d1a30 100%);
+    padding-bottom: 4rem;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    border: 1px solid rgba(240,168,48,0.2);
+  }
+
+  .stat-item {
+    padding: 3rem 2rem;
+    text-align: center;
+    border-right: 1px solid rgba(240,168,48,0.15);
+    background: rgba(13, 26, 48, 0.4);
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--gold);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    margin-top: 0.8rem;
+    display: block;
+  }
+
+  /* Reveal Effect */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: 0.8s all ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Features */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 4rem;
+  }
+
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    padding: 2.5rem;
+    border: 1px solid rgba(240,168,48,0.1);
+    transition: 0.3s;
+  }
+  .feature-card:hover {
+    border-color: var(--gold);
+    background: rgba(255,255,255,0.05);
+  }
+
+  .feature-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.2em;
+  }
+
+  /* Gallery Updated with Images */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .gallery-cell {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(240,168,48,0.2);
+    border-radius: 5px;
+  }
+  .mountain-img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    display: block;
+    opacity: 0.8;
+    transition: 0.5s transform ease, 0.5s opacity ease;
+  }
+  .gallery-cell:hover .mountain-img {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  .cell-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 30px 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    pointer-events: none;
+  }
+
+  /* Details */
+  .details-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .detail-list { list-style: none; margin-top: 2rem; }
+  .detail-list li {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Footer */
+  footer {
+    padding: 4rem 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(240,168,48,0.1);
+  }
+
+  .scroll-strip {
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 20px 0;
+    border-top: 1px solid rgba(240,168,48,0.1);
+    background: rgba(240,168,48,0.02);
+  }
+  .strip-inner {
+    display: inline-block;
+    animation: stripScroll 30s linear infinite;
+  }
+  @keyframes stripScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  
+  .peak-container { height: 400px; width: 100%; }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content" id="hero-content">
+    <p class="hero-eyebrow">A Journey Beyond the Clouds</p>
+    <h1 class="hero-title">Mountain Beauty</h1>
+    <p class="hero-subtitle">Where Earth Meets the Infinite Sky</p>
+  </div>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="section-inner">
+    <div class="reveal" style="padding: 60px 20px; text-align: center; background: rgba(255,255,255,0.02); border-radius: 15px; margin-bottom: 4rem;">
+        <h2 style="color: var(--gold); font-family: 'Playfair Display'; font-size: 2.5rem; margin-bottom: 1rem;">The Silent Sentinels</h2>
+        <p style="max-width: 800px; margin: 0 auto; line-height: 1.8; color: var(--text-dim); font-size: 1.1rem;">
+            Beyond the jagged rocks and icy slopes, mountains are the guardians of our planet. They govern global weather patterns and serve as the source for the world's most vital rivers. Standing before them, one realizes that we are but a small chapter in their multi-million-year history.
+        </p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <span class="stat-num">8,849</span>
+        <span class="stat-label">Meters — Everest Summit</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num">14</span>
+        <span class="stat-label">Eight-Thousanders</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num">-40</span>
+        <span class="stat-label">°C Min Temp</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num">1.1B</span>
+        <span class="stat-label">People Dependent</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <div class="section-inner">
+    <h2 style="text-align:center; font-family:'Playfair Display'; font-size: 3rem; margin-bottom: 1rem;" class="reveal">Nature's Architecture</h2>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span style="font-size: 2rem;">🏔</span>
+        <p class="feature-title">Glacial Crowns</p>
+        <p style="color:var(--text-dim); font-size:0.9rem;">Snow-capped summits reflect sunlight with blinding brilliance, sculpting landscapes over millennia.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span style="font-size: 2rem;">🌌</span>
+        <p class="feature-title">Celestial Skies</p>
+        <p style="color:var(--text-dim); font-size:0.9rem;">Above 4,000m, the atmosphere thins, revealing the Milky Way in its raw, unpolluted glory.</p>
+      </div>
+      <div class="feature-card reveal">
+        <span style="font-size: 2rem;">🌿</span>
+        <p class="feature-title">Alpine Resilience</p>
+        <p style="color:var(--text-dim); font-size:0.9rem;">From snow leopards to hardy edelweiss, life finds a way in the most extreme conditions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery" class="section">
+  <div class="section-inner">
+    <h2 style="text-align:center; margin-bottom: 3rem; font-family:'Playfair Display'; font-size: 2.5rem;" class="reveal">The Great Ranges</h2>
+    <div class="gallery-grid">
+      <div class="gallery-cell reveal">
+        <img src="https://cdn.britannica.com/17/83817-050-67C814CD/Mount-Everest.jpg?w=300" alt="Mount Everest" class="mountain-img">
+        <div class="cell-overlay">
+          <span style="color:var(--gold); font-family:Cinzel; font-size: 1.2rem; letter-spacing: 2px;">MOUNT EVEREST</span>
+        </div>
+      </div>
+      <div class="gallery-cell reveal">
+        <img src="https://media.gettyimages.com/id/639118690/photo/dawn-light-over-k2-angel-peak-concordia-central-karakoram-national-park-gilgit-baltistan.jpg?s=612x612&w=0&k=20&c=LW8GnsXuRtRhB58f4rePCVPVm_orWHtutvo4bH1x0wk=" alt="K2 Mountain" class="mountain-img">
+        <div class="cell-overlay">
+          <span style="color:var(--gold); font-family:Cinzel; font-size: 1.2rem; letter-spacing: 2px;">K2 PEAK</span>
+        </div>
+      </div>
+      <div class="gallery-cell reveal">
+        <img src="https://www.environmentaltrekking.com/public/uploads/lhotse-expedition.jpg" alt="Lhotse" class="mountain-img">
+        <div class="cell-overlay">
+          <span style="color:var(--gold); font-family:Cinzel; font-size: 1.2rem; letter-spacing: 2px;">LHOTSE MASSIF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="details" class="section">
+  <div class="section-inner">
+    <div class="details-layout">
+      <div class="reveal">
+        <h2 style="font-family:'Playfair Display'; font-size: 2.5rem; margin-bottom: 1.5rem;">Atmospheric Perspective</h2>
+        <p style="color:var(--text-dim); line-height: 1.8;">
+            At higher altitudes, every breath is a reminder of the mountain's power. The air contains only a fraction of the oxygen found at sea level, challenging the limits of human endurance. Yet, this "Death Zone" is where the most profound spiritual realizations often occur.
+        </p>
+        <ul class="detail-list">
+          <li><span style="color:var(--gold);">Mountain Coverage</span> <span>24% of Earth</span></li>
+          <li><span style="color:var(--gold);">Highest Road</span> <span>5,636 Meters</span></li>
+          <li><span style="color:var(--gold);">Active Glaciers</span> <span>198,000+</span></li>
+        </ul>
+      </div>
+      <div class="peak-container reveal">
+        <canvas id="peak-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="scroll-strip">
+  <div class="strip-inner">
+    <span style="padding: 0 40px; font-family:Cinzel; font-size: 0.8rem; color:var(--text-dim);">Himalayas • Andes • Rockies • Alps • Caucasus • Karakoram • Himalayas • Andes • Rockies • Alps • Caucasus • Karakoram</span>
+  </div>
+</div>
+
+<footer>
+  <p style="font-family:Cinzel; color:var(--gold); letter-spacing:0.3em; font-size: 1.2rem;">Mountain Beauty</p>
+  <p style="font-size:0.8rem; margin-top:10px; color:var(--text-dim);">Designed by Siddharth Tak</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Cursor Logic
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.1; ry += (my - ry) * 0.1;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// Hero Canvas Logic (Minimal Setup)
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 5;
+
+const geometry = new THREE.TorusKnotGeometry(1.5, 0.4, 150, 20);
+const material = new THREE.MeshBasicMaterial({ color: 0xf0a830, wireframe: true, transparent: true, opacity: 0.2 });
+const mesh = new THREE.Mesh(geometry, material);
+scene.add(mesh);
+
+function animateHero() {
+  requestAnimationFrame(animateHero);
+  mesh.rotation.x += 0.005;
+  mesh.rotation.y += 0.005;
+  renderer.render(scene, camera);
+}
+animateHero();
+
+window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+// Reveal Animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Peak Canvas Illustration
+const peakC = document.getElementById('peak-canvas');
+const pCtx = peakC.getContext('2d');
+function drawPeak() {
+    pCtx.strokeStyle = "rgba(240, 168, 48, 0.5)";
+    pCtx.lineWidth = 1;
+    pCtx.beginPath();
+    pCtx.moveTo(50, 140);
+    pCtx.lineTo(150, 20);
+    pCtx.lineTo(250, 140);
+    pCtx.stroke();
+}
+drawPeak();
+</script>
+</body>
+</html>
